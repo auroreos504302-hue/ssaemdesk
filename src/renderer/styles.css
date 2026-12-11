@@ -785,3 +785,27 @@ body.resizing-card, body.resizing-card * { cursor: nwse-resize !important; user-
 .fb-mail { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #f7f8fb; border-radius: 8px; flex-wrap: wrap; }
 .fb-sent { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .fb-page > section { max-width: 760px; }
+/* 달라진 점 */
+.wn-modal { width: min(560px, 92vw); }
+.wn-head { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.wn-head img { width: 46px; height: 46px; border-radius: 12px; }
+.wn-head h3 { margin: 0 0 2px; }
+.wn-list { max-height: 52vh; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.wn-ver { background: #f7f9ff; border-radius: 10px; padding: 10px 14px; }
+.wn-ver-head { display: flex; gap: 8px; align-items: baseline; }
+.wn-ver ul { margin: 6px 0 0; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 5px; line-height: 1.5; }
+.wn-foot { margin-top: 10px; }
+/* 버전·업데이트 카드 */
+.upd-top { display: flex; gap: 14px; align-items: center; }
+.upd-top img { width: 48px; height: 48px; border-radius: 12px; }
+.upd-main { flex: 1; min-width: 0; }
+.upd-main h2 { margin: 0 0 4px; }
+.upd-ver { font-size: 14px; color: var(--muted); font-weight: 500; }
+.upd-status { font-size: 13.5px; line-height: 1.5; }
+.upd-bar { height: 6px; background: #e8ecf5; border-radius: 99px; margin-top: 6px; overflow: hidden; }
+.upd-bar i { display: block; height: 100%; background: var(--accent); }
+.upd-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.ob-logo { width: 64px; height: 64px; border-radius: 16px; display: block; margin: 0 auto 6px; }
+.ob-letter { text-align: left; background: #f7f9ff; border-radius: 12px; padding: 12px 16px; margin: 8px 0 12px; line-height: 1.65; font-size: 14px; }
+.ob-letter p { margin: 0 0 8px; }
+.ob-letter .ob-sign { margin: 0; text-align: right; color: var(--muted); }

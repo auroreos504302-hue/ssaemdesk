@@ -42,9 +42,14 @@ const Onboarding = (() => {
     cb.checked = agreed;
     cb.addEventListener('change', () => { agreed = cb.checked; render(); });
     return [
-      el('div', { class: 'ob-hero' }, '🏫'),
-      el('h2', {}, '쌤데스크에 오신 걸 환영해요'),
-      el('p', { class: 'ob-lead' }, '캘린더·학사일정·시간표·학급 명단·숙제 점검·누가기록·업무 메모를 한곳에서 관리해요.'),
+      el('img', { class: 'ob-logo', src: 'icon.png', alt: '' }),
+      el('h2', {}, '선생님, 반가워요! 쌤데스크예요 😊'),
+      el('div', { class: 'ob-letter' },
+        el('p', {}, '오늘도 아이들 곁에서 애쓰시는 선생님, 정말 고생 많으세요.'),
+        el('p', {}, '쌤데스크는 같은 초등교사가 "학사일정, 시간표, 누가기록, 숙제 점검, 평가, 업무 메모를 한곳에서 챙길 수 있으면 좋겠다"는 마음으로 직접 만들고 있는 프로그램이에요. 선생님의 하루가 조금이라도 가벼워지면 좋겠어요.'),
+        el('p', {}, '아직 ', el('b', {}, '만들어 가는 중'), '이라 서툰 곳이 있을 수 있어요. 쓰시다가 불편한 점, 있으면 좋을 기능, 이상한 점이 보이면 언제든 왼쪽 아래 ', el('b', {}, '💬 문의·건의'), '로 편하게 알려 주세요. 작은 의견 하나하나가 큰 힘이 돼요.'),
+        el('p', {}, '새 버전은 자동으로 업데이트되고, 무엇이 달라졌는지도 알려 드릴게요.'),
+        el('p', { class: 'ob-sign' }, '함께 만들어 가 주셔서 고맙습니다. 💐')),
       el('div', { class: 'ob-box' },
         el('b', {}, '데이터는 어디에 저장되나요?'),
         el('ul', {},
@@ -217,7 +222,10 @@ const Onboarding = (() => {
   // 이 PC에서 처음이면 자동으로
   async function maybeOpen() {
     if (!api() || !api().onboarded) return;
-    if (!(await api().onboarded())) open();
+    const first = !(await api().onboarded());
+    const ver = api().version ? await api().version() : null;
+    if (typeof WhatsNew !== 'undefined') WhatsNew.checkOnStart(ver, first); // 처음 설치면 "본 것"으로만 표시
+    if (first) open();
   }
 
   return { open, maybeOpen };

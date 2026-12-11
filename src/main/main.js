@@ -388,6 +388,7 @@ function startApp() {
   });
   updater.init();
   updater.schedule();
+  app.on('browser-window-focus', () => updater.checkSoon());
   ipcMain.handle('update:status', () => updater.status());
 
   // 💬 문의·건의

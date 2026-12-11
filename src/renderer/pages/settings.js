@@ -116,7 +116,7 @@ registerPage('settings', {
         ...(typeof UIFont !== 'undefined' ? UIFont.settingsRows(drawGeneral) : []),
         el('div', { class: 'setting-row' }, el('span', {}, 'PC 안의 데이터 위치'),
           el('code', {}, api ? await api.dataFolder() : '(미리보기 모드: 브라우저 저장소)')),
-        await Updates.row(),
+
         el('div', { class: 'setting-row' }, el('span', {}, '처음 안내'), el('button', { class: 'btn small', onclick: () => Onboarding.open() }, '처음 안내 다시 보기')),
       );
     }
@@ -253,6 +253,8 @@ registerPage('settings', {
 
     // ---------- 🧭 연결 도우미 (맨 위) ----------
     if (typeof SetupGuide !== 'undefined') { const wrap = root.querySelector('.settings-wrap'); wrap.insertBefore(await SetupGuide.settingsCard(), wrap.firstChild); }
+    // ---------- 🔄 쌤데스크 버전·업데이트 (맨 위) ----------
+    { const wrap = root.querySelector('.settings-wrap'); wrap.insertBefore(await Updates.card(), wrap.firstChild); }
 
     // ---------- 구글 클래스룸 ----------
     if (typeof CR !== 'undefined') root.querySelector('.settings-wrap').insertBefore(await CR.settingsCard(), driveBox.nextSibling);
