@@ -1,0 +1,21 @@
+# 쌤데스크 새 버전 배포
+# GitHub 저장소 → Actions → "새 버전 배포" → [Run workflow] 버튼을 누르면
+# 윈도우 설치 파일을 만들어 Releases에 "v(package.json의 version)"으로 올립니다.
+# 설치해 둔 쌤데스크는 이걸 보고 자동으로 업데이트돼요.
+name: 새 버전 배포
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
