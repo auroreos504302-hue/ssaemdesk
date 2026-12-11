@@ -4,8 +4,15 @@
 registerPage('settings', {
   async render(root) {
     const api = window.api;
-    const driveBox = el('section', { class: 'card settings' });
-    const generalBox = el('section', { class: 'card settings' });
+    // 화면은 바로 보여 주고, 칸마다 확인이 끝나는 대로 채움 (구글·업데이트 확인을 기다리지 않음)
+    const loading = (title) => [el('h2', {}, title), el('div', { class: 'muted small card-loading' }, '불러오는 중…')];
+    const driveBox = el('section', { class: 'card settings' }, ...loading('구글 드라이브'));
+    const generalBox = el('section', { class: 'card settings' }, ...loading('일반'));
+    const later = (make, holder) => {
+      Promise.resolve().then(make).then((card) => { if (card) holder.replaceWith(card); else holder.remove(); })
+        .catch((e) => holder.replaceChildren(el('div', { class: 'warn-text small' }, '⚠ ' + cleanError(e))));
+    };
+    const slot = (title) => el('section', { class: 'card settings' }, ...loading(title));
     root.append(el('div', { class: 'settings-wrap' }, driveBox, generalBox));
 
     // ---------- 구글 드라이브 ----------
@@ -141,7 +148,7 @@ registerPage('settings', {
     }
 
     // ---------- 왼쪽 메뉴 순서·숨기기 ----------
-    const menuBox = el('section', { class: 'card settings' });
+    const menuBox = el('section', { class: 'card settings' }, ...loading('왼쪽 메뉴'));
     root.querySelector('.settings-wrap').insertBefore(menuBox, generalBox);
 
     function nameInput(m) {
@@ -196,7 +203,7 @@ registerPage('settings', {
     }
 
     // ---------- 제미나이 (누가기록 정리·학사일정 읽기) ----------
-    const aiBox = el('section', { class: 'card settings' });
+    const aiBox = el('section', { class: 'card settings' }, ...loading('제미나이'));
     root.querySelector('.settings-wrap').insertBefore(aiBox, menuBox);
     let aiMsg = '';
 
@@ -241,7 +248,7 @@ registerPage('settings', {
     }
 
     // ---------- 🔒 학생 개인정보 ----------
-    const pvBox = el('section', { class: 'card settings' });
+    const pvBox = el('section', { class: 'card settings' }, ...loading('🔒 학생 개인정보'));
     root.querySelector('.settings-wrap').insertBefore(pvBox, aiBox);
     let pvMsg = '';
     async function drawPrivacy() {
@@ -271,20 +278,23 @@ registerPage('settings', {
     }
 
     // ---------- 🧭 연결 도우미 (맨 위) ----------
-    if (typeof SetupGuide !== 'undefined') { const wrap = root.querySelector('.settings-wrap'); wrap.insertBefore(await SetupGuide.settingsCard(), wrap.firstChild); }
+    const wrap = root.querySelector('.settings-wrap');
+    if (typeof SetupGuide !== 'undefined') { const h = slot('🧭 연결 도우미'); wrap.insertBefore(h, wrap.firstChild); later(() => SetupGuide.settingsCard(), h); }
     // ---------- 🔄 쌤데스크 버전·업데이트 (맨 위) ----------
-    { const wrap = root.querySelector('.settings-wrap'); wrap.insertBefore(await Updates.card(), wrap.firstChild); }
+    { const h = slot('쌤데스크'); wrap.insertBefore(h, wrap.firstChild); later(() => Updates.card(), h); }
 
     // ---------- 구글 클래스룸 ----------
-    if (typeof CR !== 'undefined') root.querySelector('.settings-wrap').insertBefore(await CR.settingsCard(), driveBox.nextSibling);
+    if (typeof CR !== 'undefined') { const h = slot('구글 클래스룸'); wrap.insertBefore(h, driveBox.nextSibling); later(() => CR.settingsCard(), h); }
 
     // ---------- 새 학년도 ----------
-    if (typeof NewYear !== 'undefined') root.querySelector('.settings-wrap').insertBefore(await NewYear.settingsCard(), generalBox);
+    if (typeof NewYear !== 'undefined') { const h = slot('새 학년도'); wrap.insertBefore(h, generalBox); later(() => NewYear.settingsCard(), h); }
 
-    drawAI();
-    drawPrivacy();
-    drawMenu();
-    await drawDrive();
-    await drawGeneral();
+    // 기다리지 않고 각자 채움
+    const quiet = (f) => { try { Promise.resolve(f()).catch(() => {}); } catch (e) { /* 무시 */ } };
+    quiet(drawAI);
+    quiet(drawPrivacy);
+    quiet(drawMenu);
+    quiet(drawDrive);
+    quiet(drawGeneral);
   },
 });

@@ -1,7 +1,7 @@
 {
   "name": "teacher-desk",
   "productName": "쌤데스크",
-  "version": "0.26.1",
+  "version": "0.26.2",
   "description": "쌤데스크 - 초등교사 업무 도우미 데스크톱 앱",
   "main": "src/main/main.js",
   "scripts": {
