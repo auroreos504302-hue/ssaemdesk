@@ -37,7 +37,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "YOUR-GITHUB-ID",
+        "owner": "auroreos504302-hue",
         "repo": "ssaemdesk",
         "releaseType": "release"
       }
