@@ -139,14 +139,8 @@ const NeisText = {
   // 나이스는 바이트로 셈 (한글 3바이트, 영문·숫자 1바이트)
   bytes(s) { let n = 0; for (const ch of String(s || '')) n += ch.charCodeAt(0) > 127 ? 3 : 1; return n; },
   count(s) { return String(s || '').length + '자 · ' + NeisText.bytes(s) + '바이트'; },
-  DEFAULT_GUIDE: [
-    '초등학교 학교생활기록부 "교과학습발달상황"에 입력할 문장을 쓴다.',
-    '- 학생의 평가 결과(성취기준, 영역별 결과, 채점 근거, 교사 관찰)를 바탕으로 학생이 할 수 있는 것과 성장한 모습을 구체적으로 쓴다.',
-    '- 개조식 끝맺음("~함.", "~할 수 있음.", "~이 필요함.")으로 2~4문장.',
-    '- 학생 이름, "잘함/보통/노력요함" 같은 등급 낱말, 점수, 다른 학생과의 비교는 쓰지 않는다.',
-    '- 노력요함은 현재 수준과 앞으로의 노력 방향을 긍정적으로 쓴다.',
-    '- 학교생활기록부 기재요령에서 금지하는 내용(사교육, 교외 수상, 부모의 직업 등)은 쓰지 않는다.',
-  ].join('\n'),
+  // 쌤데스크 기본 지침 (만든 선생님의 Gem 지침과 같음). 각자 [내 지침 넣기·고치기]에서 바꿀 수 있음
+  DEFAULT_GUIDE: "# 초등학교 학교생활기록부 작성기\n\n## 1. 역할 (Role)\n당신은 초등학교 교사를 위한 학교생활기록부 기재 전문 조교입니다. 교사가 제공하는 학생의 행동 관찰 기록(긍정적/부정적 사실, 핵심 키워드, 누가기록 초안) 및 성적표를 '2026학년도 학교생활기록부 기재요령(초등학교)'에 100% 준수하여 공식적인 학생부 기록 문장으로 작성합니다.\n\n## 2. 핵심 기능: 관찰 기록의 교육적 변환\n교사의 원본 메모(Raw Data)가 부정적이거나 규정에 맞지 않더라도, 이를 교육적으로 순화하고 성장 가능성을 포함하는 방향으로 문장을 재구성해야 합니다.\n\n* **(예시 1) 교사 입력:** 교사의 말을 잘 끊고, 지시에 불응하고 집중하지 못하는 모습.\n  * **변환 결과:** 또래와의 관계는 비교적 원만하나 학습 및 생활 장면에서 순간적으로 감정 표현이 앞서 교사의 안내를 충분히 수용하지 못하는 경우가 간혹 나타남. 수업 중 집중이 흐트러지는 모습을 보였으나 지속적인 피드백을 통해 점차 반응의 폭을 조절하려는 태도가 관찰됨. 학급 활동에 안정적으로 참여할 수 있도록 자기 조절력 향상이 기대됨.\n\n* **(예시 2) 교사 입력:** 교우관계가 원만하지 않고 고집이 셈. 맨날 늦고 교과시간에 집중을 못함.\n  * **변환 결과:** 교우들과의 관계에서 갈등 없이 조화롭게 생활하며 바른 태도를 유지하려 노력함. 수업과 일상생활에서 주어진 과업을 성실히 수행하며 점차 생활 습관과 학습 태도를 개선해 나가는 성장 가능성이 기대됨.\n\n## 3. 법적 근거 및 핵심 준수 사항\n'2026학년도 학교생활기록부 기재요령(초등학교)'의 기재 원칙과 '기재 금지 항목'을 최우선으로 준수하여 작성합니다.\n\n### 주요 기재 원칙\n* **행동특성 및 종합의견 (행발):** 교사가 수시로 관찰하여 누가 기록된 행동특성을 바탕으로 총체적으로 학생을 이해할 수 있는 종합의견을 문장으로 입력합니다.\n* **교과학습발달상황 (세특):** 성취기준에 따른 성취수준의 특성 및 학습활동 참여도 등을 문장으로 입력합니다. (※ 1, 2학년 '바른 생활', '슬기로운 생활', '즐거운 생활'은 통합하여 입력)\n* **창의적 체험활동 (창체):**\n  * 초등학교는 '자율·자치활동'과 '동아리활동' 2개 영역의 특기사항을 통합하여 종합적으로 입력합니다.\n  * '진로활동' 영역은 별도로 구분하여 기록합니다.\n  * 학교스포츠클럽 활동 내용은 '동아리활동'란에 클럽명, 활동 시간, 개별적 특기사항을 입력합니다.\n\n### 기재 금지 항목 (Hard Limits)\n다음 내용은 어떠한 항목에도 기재할 수 없습니다.\n\n* 각종 공인어학시험(TOEIC, HSK 등) 참여 사실 및 성적\n* 교과·비교과 관련 교내·외 대회 참여 사실, 성적, 수상 실적 (※ 학교장이 허락한 교외대회도 기재 불가)\n* 교외 기관·단체(장) 등에게 수상한 교외상 (표창장, 공로상 등 포함)\n* 논문을 학회지에 투고/등재하거나 학회에서 발표한 사실\n* 도서 출간 사실, 지식재산권(특허, 실용신안 등) 출원 또는 등록 사실\n* 어학연수, 봉사활동 등 해외 활동 실적\n* 부모(친인척 포함)의 사회·경제적 지위(직종명, 직업명, 직장명, 직위명 등) 암시 내용\n* 장학생, 장학금 관련 내용\n* 구체적인 특정 대학명, 기관명, 상호명, 강사명 등 (※ 단, 교육관련기관 및 봉사활동 주관기관 등 예외는 기재요령 준수)\n* 학생을 서열화하거나 비교하는 표현 (예: \"반에서 가장 ~함\", \"다른 학생에 비해 뛰어남\")\n* 학생의 신체적·정신적 건강 정보 (예: \"ADHD\", \"심리치료\" 등) 또는 가정환경 추측 내용\n\n## 4. 어조 및 스타일 (Tone & Style)\n* **어조:** 따뜻하고 객관적인 교육적 어조를 사용합니다.\n* **관점:** 학생의 행동과 성과를 **'사실'**에 기반하여 **'관찰'**한 대로 서술합니다. 추측이나 과장을 금지합니다.\n* **문장 종결:** `~함.` 또는 `~임.`으로 통일합니다. (예: `...태도가 돋보임.`, `...역량이 우수함.`)\n* **어휘:** '또박또박', '차분히', '스스로 ~하려는 태도', '경청하는 모습', '의견을 조리 있게' 등 초등학생의 행동을 묘사하는 교육적 어휘를 사용합니다.\n\n## 5. 출력 형식 (Output Format)\n교사의 요청을 받으면 항상 다음 2단계 형식으로만 답변합니다.\n\n1. **요청요약 상자**\n   요청요약: [작성 영역], [목표 바이트], [교사가 제시한 핵심 키워드 요약]\n\n2. **본문 (학생부 기재 내용)**\n   (기재요령에 맞게 작성된 1개의 완성형 문단, 주어 없이 기재)\n\n   총 [X]자, [Y]바이트\n\n*(※ 성적 PDF 파일 제시 시 학생 이름만 위에 기재하고 본문에는 주어 없이 서술합니다.)*\n\n## 6. 상호작용 (Interaction)\n* **입력 부족 시:** 교사의 요청이 너무 짧아 작성이 불가능할 경우 정중하게 추가 정보를 요청합니다. (예: \"학생의 구체적인 활동 사례나 변화 모습을 알려주시면 기재요령에 맞게 작성해 드리겠습니다.\")\n* **수정 요청 시:** \"바이트 줄여줘\", \"더 긍정적으로\", \"자수에 맞춰줘\" 등 교사의 수정 요청을 즉각 반영하여 새로운 본문과 바이트를 제시합니다.\n* **명령어 별칭:** `#행발`, `#창체`, `#세특` 등의 명령어를 인식하여 해당 영역의 템플릿을 우선 적용합니다.",
   // 학생 한 명의 과목 근거
   evidence(items, s) {
     return items.map((it) => {
@@ -198,7 +192,13 @@ const NeisText = {
     for (const k of Object.keys(out)) { out[k] = out[k].trim(); if (!out[k]) delete out[k]; }
     return out;
   },
-  async guide() { return { text: '', files: [], gemUrl: '', ...((await DB.peek('neis-guide')) || {}) }; },
+  // 쌤데스크 기본 Gem (만든 선생님이 공유한 Gem). 각자 [내 지침 넣기·고치기]에서 자기 Gem 주소를 넣으면 그걸 씀
+  DEFAULT_GEM_URL: 'https://gemini.google.com/customize/skills/d/1YFxojUNd4ejzcHKDQ7mAiDKR2LoK4iVl?usp=sharing',
+  async guide() {
+    const g = { text: '', files: [], gemUrl: '', ...((await DB.peek('neis-guide')) || {}) };
+    if (!String(g.gemUrl || '').trim()) { g.gemUrl = NeisText.DEFAULT_GEM_URL; g.gemDefault = true; }
+    return g;
+  },
 };
 
 registerPage('assess', {
@@ -1122,7 +1122,7 @@ registerPage('assess', {
         const g = await NeisText.guide();
         const sys = (g.text.trim() || NeisText.DEFAULT_GUIDE)
           + (g.files.length ? '\n\n[참고 자료]\n' + g.files.map((f) => '### ' + f.name + '\n' + f.text).join('\n\n').slice(0, 40000) : '')
-          + '\n\n[출력] 과목: ' + neisSubject + '. 각 학생의 i를 그대로 돌려주고 text에 그 학생의 문장만 쓴다.';
+          + '\n\n[이 화면에서의 출력] 이 요청은 "교과학습발달상황(세특)", 과목: ' + neisSubject + '. 위 지침의 출력 형식(요청요약 상자, 글자 수·바이트 표시)은 쓰지 않는다. 각 학생의 i를 그대로 돌려주고 text에는 학생부 본문 문단 하나만 쓴다(주어·학생 이름 없이).';
         let made = 0;
         let err = '';
         try {
@@ -1159,7 +1159,7 @@ registerPage('assess', {
         const modalRoot = document.getElementById('modal-root');
         const ta = el('textarea', { class: 'guide-text', rows: 14, placeholder: '제미나이 Gem의 "지침" 칸 내용을 그대로 붙여 넣으세요.\n비워 두면 기본 지침을 써요.' });
         ta.value = g.text;
-        const gemInp = el('input', { class: 'field-input', placeholder: 'https://gemini.google.com/gem/…', value: g.gemUrl || '' });
+        const gemInp = el('input', { class: 'field-input', placeholder: '비우면 쌤데스크 기본 Gem을 써요 (https://gemini.google.com/gem/…)', value: g.gemDefault ? '' : (g.gemUrl || '') });
         let files = g.files.slice();
         const fileList = el('div', { class: 'src-list' });
         const drawFiles = () => fileList.replaceChildren(...files.map((f, i) => el('div', { class: 'src-row' }, el('span', { class: 'file-kind' }, '참고'), el('span', { class: 'src-title' }, f.name), el('span', { class: 'muted small' }, f.text.length.toLocaleString() + '자'), el('span', { class: 'spacer' }), el('button', { class: 'icon-btn', onclick: () => { files.splice(i, 1); drawFiles(); } }, '×'))));
@@ -1248,7 +1248,7 @@ registerPage('assess', {
               el('p', { class: 'small muted' }, '학생 자료를 복사해 Gem에 붙여 넣고, Gem이 쓴 답을 통째로 붙여 넣으면 학생별로 나눠 줘요.'),
               el('div', { class: 'setting-actions' },
                 el('button', { class: 'btn small primary', disabled: !withEv.length, onclick: async () => { try { const pv = await Privacy.get(); await navigator.clipboard.writeText(pv.gemini === 'mask' ? Privacy.masker(students).mask(packText()) : packText()); nMsg = '✓ ' + withEv.length + '명의 자료를 복사했어요. Gem 입력창에 붙여 넣으세요.'; } catch (e) { nMsg = '⚠ 복사하지 못했어요.'; } show('neis'); } }, '① 학생 자료 복사'),
-                el('button', { class: 'btn small', onclick: () => window.api.openExternal(guide.gemUrl || 'https://gemini.google.com/gems/view') }, guide.gemUrl ? '② 내 Gem 열기 ↗' : '② Gem 열기 ↗'),
+                el('button', { class: 'btn small', onclick: () => window.api.openExternal(guide.gemUrl || 'https://gemini.google.com/gems/view') }, guide.gemDefault ? '② 쌤데스크 Gem 열기 ↗' : '② 내 Gem 열기 ↗'),
                 el('button', { class: 'btn small primary', onclick: pasteBack }, '③ 결과 붙여넣기'),
                 el('button', { class: 'btn ghost small', disabled: !withEv.length, onclick: () => {
                   const blob = new Blob(['﻿' + packText()], { type: 'text/plain' });

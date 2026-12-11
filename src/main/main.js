@@ -16,6 +16,7 @@ const { createHolidays } = require('./holidays');
 const { fetchFavicon } = require('./favicon');
 const { createGemini } = require('./gemini');
 const { createUpdater } = require('./updater');
+const { createFeedback } = require('./feedback');
 
 // 이름을 "교사 업무 도우미" → "쌤데스크"로 바꿨어요. 예전 자료 폴더가 있으면 그대로 써요(자료 유지).
 const LEGACY_NAME = '교사 업무 도우미';
@@ -256,7 +257,7 @@ function startApp() {
     return shell.openPath(photos.saveDir());
   });
   ipcMain.handle('photos:showFile', (_e, p) => shell.showItemInFolder(p));
-  ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+  ipcMain.handle('open:external', (_e, url) => { if (/^https:\/\//.test(url) || /^mailto:[^\s]+$/.test(url)) shell.openExternal(url); });
 
   // 제미나이 채팅
   const gemini = createGemini({
@@ -388,6 +389,11 @@ function startApp() {
   updater.init();
   updater.schedule();
   ipcMain.handle('update:status', () => updater.status());
+
+  // 💬 문의·건의
+  const feedback = createFeedback({ config: require('./feedback-config') });
+  ipcMain.handle('feedback:info', () => ({ ...feedback.info(), version: app.getVersion(), os: process.platform + ' ' + require('os').release() }));
+  ipcMain.handle('feedback:send', (_e, data) => feedback.send(data));
   ipcMain.handle('update:check', () => updater.check());
   ipcMain.handle('update:install', () => updater.install());
 

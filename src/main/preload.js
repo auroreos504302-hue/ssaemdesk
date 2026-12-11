@@ -78,6 +78,10 @@ contextBridge.exposeInMainWorld('api', {
   getAutoStart: () => ipcRenderer.invoke('autostart:get'),
   setAutoStart: (on) => ipcRenderer.invoke('autostart:set', on),
   version: () => ipcRenderer.invoke('app:version'),
+  feedback: {
+    info: () => ipcRenderer.invoke('feedback:info'),
+    send: (data) => ipcRenderer.invoke('feedback:send', data),
+  },
   update: {
     status: () => ipcRenderer.invoke('update:status'),
     check: () => ipcRenderer.invoke('update:check'),

@@ -775,3 +775,13 @@ body.resizing-card, body.resizing-card * { cursor: nwse-resize !important; user-
 .ob-body .pv-q { max-width: 560px; margin-left: auto; margin-right: auto; }
 .brand { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .brand img { width: 34px; height: 34px; border-radius: 8px; }
+/* 문의·건의 */
+.fb-card { max-width: 760px; display: flex; flex-direction: column; gap: 10px; }
+.fb-kinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.fb-kind { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; }
+.fb-kind.on { border-color: var(--accent); background: #eef3ff; color: var(--accent); font-weight: 600; }
+.fb-text { width: 100%; box-sizing: border-box; resize: vertical; padding: 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; line-height: 1.5; }
+.fb-actions { display: flex; align-items: center; gap: 10px; }
+.fb-mail { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #f7f8fb; border-radius: 8px; flex-wrap: wrap; }
+.fb-sent { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.fb-page > section { max-width: 760px; }

@@ -12,6 +12,7 @@ const MENU = [
   { id: 'memo',     icon: '🗂️', label: '업무 메모' },
   { id: 'behavior', icon: '📝', label: '누가기록' },
   { id: 'homework', icon: '✅', label: '숙제 점검' },
+  { id: 'feedback', icon: '💬', label: '문의·건의', bottom: true },
   { id: 'settings', icon: '⚙️', label: '설정', bottom: true },
 ];
 
