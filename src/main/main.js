@@ -1,5 +1,5 @@
 // 메인 프로세스: 창을 만들고, 데이터 저장·동기화·자동 실행 같은 PC 기능을 담당합니다.
-const { app, BrowserWindow, ipcMain, shell, safeStorage, net, dialog, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, safeStorage, net, dialog, nativeImage, Tray, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const store = require('./store');
@@ -17,6 +17,7 @@ const { fetchFavicon } = require('./favicon');
 const { createGemini } = require('./gemini');
 const { createUpdater } = require('./updater');
 const { createFeedback } = require('./feedback');
+const { createTrayManager } = require('./tray');
 
 // 이름을 "교사 업무 도우미" → "쌤데스크"로 바꿨어요. 예전 자료 폴더가 있으면 그대로 써요(자료 유지).
 const LEGACY_NAME = '교사 업무 도우미';
@@ -45,6 +46,7 @@ console.log('[Teacher Desk] Starting...');
 const PRIVATE_DATA = ['students', 'records', 'assess'];
 
 let win = null;
+let trayMgr = null; // 트레이·창 닫기 동작
 
 function createWindow() {
   win = new BrowserWindow({
@@ -53,6 +55,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 700,
     title: '쌤데스크',
+    show: false,
     icon: path.join(__dirname, '..', 'renderer', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -67,13 +70,19 @@ function createWindow() {
     return { action: 'deny' };
   });
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
-  win.once('ready-to-show', () => { win.show(); win.focus(); });
+  win.once('ready-to-show', () => {
+    // 윈도우 시작 때 자동으로 켜졌고 "숨긴 채로 켜기"를 골랐으면 트레이에만
+    if (trayMgr && trayMgr.startedHidden(process.argv)) { trayMgr.ensureTray(); return; }
+    win.show(); win.focus();
+  });
   win.center();
 }
 
 app.on('second-instance', () => {
+  if (trayMgr) { trayMgr.show(); return; }
   if (win) {
     if (win.isMinimized()) win.restore();
+    win.show();
     win.focus();
   }
 });
@@ -369,10 +378,13 @@ function startApp() {
   ipcMain.handle('config:setOnboarded', (_e, on) => { config.onboarded = !!on; saveConfig(); return config.onboarded; });
 
   // 윈도우 시작 시 자동 실행
-  ipcMain.handle('autostart:get', () => app.getLoginItemSettings().openAtLogin);
+  // 자동 실행은 --hidden 표시를 붙여 등록 (트레이에 숨긴 채로 켜기를 골랐을 때만 숨김)
+  const LOGIN_ARGS = ['--hidden'];
+  ipcMain.handle('autostart:get', () => app.getLoginItemSettings({ args: LOGIN_ARGS }).openAtLogin || app.getLoginItemSettings().openAtLogin);
   ipcMain.handle('autostart:set', (_e, enabled) => {
-    app.setLoginItemSettings({ openAtLogin: !!enabled });
-    return app.getLoginItemSettings().openAtLogin;
+    app.setLoginItemSettings({ openAtLogin: false }); // 예전 방식(표시 없음) 등록 지우기
+    app.setLoginItemSettings({ openAtLogin: !!enabled, args: LOGIN_ARGS });
+    return app.getLoginItemSettings({ args: LOGIN_ARGS }).openAtLogin;
   });
 
   ipcMain.handle('app:version', () => app.getVersion());
@@ -382,6 +394,7 @@ function startApp() {
     app,
     send: (st) => { if (win) win.webContents.send('update:status', st); },
     loadUpdater: () => require('electron-updater').autoUpdater,
+    canAutoRestart: () => !!(win && win.isVisible()), // 트레이에 숨겨 켰으면 다시 켜지 않고 끌 때 설치
     // package.json의 build.publish에 GitHub 아이디를 넣어야 동작 (README "자동 업데이트" 참고)
     configured: (() => { try { const pub = [].concat(require('../../package.json').build.publish || [])[0] || {}; return !!pub.owner && !/YOUR-GITHUB-ID/.test(pub.owner); } catch (e) { return false; } })(),
     log: (m) => console.log('[update] ' + m),
@@ -398,7 +411,17 @@ function startApp() {
   ipcMain.handle('update:check', () => updater.check());
   ipcMain.handle('update:install', () => updater.install());
 
+  trayMgr = createTrayManager({
+    app, Tray, Menu, nativeImage, dialog,
+    iconPath: path.join(__dirname, '..', 'renderer', 'icon.png'),
+    getWin: () => win, config, saveConfig,
+  });
+  ipcMain.handle('window:prefs', () => trayMgr.prefs());
+  ipcMain.handle('window:setPrefs', (_e, p) => trayMgr.setPrefs(p || {}));
+  ipcMain.handle('window:hide', () => trayMgr.hideToTray());
+
   createWindow();
+  trayMgr.attach(win);
 
   // 켤 때 한 번, 그 뒤 5분마다, 창으로 돌아올 때 동기화
   win.webContents.once('did-finish-load', () => { sync.run(); });

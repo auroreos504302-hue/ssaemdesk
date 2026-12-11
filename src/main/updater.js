@@ -6,7 +6,7 @@
 // - 시작.bat(개발 모드)으로 실행할 때는 동작하지 않음
 'use strict';
 
-function createUpdater({ app, send, loadUpdater, configured = true, log = () => {}, now = () => Date.now(), autoRestartMs = 120000 }) {
+function createUpdater({ app, send, loadUpdater, configured = true, log = () => {}, now = () => Date.now(), autoRestartMs = 120000, canAutoRestart = () => true }) {
   let updater = null;
   const startedAt = now();
   let lastCheck = 0;
@@ -29,7 +29,7 @@ function createUpdater({ app, send, loadUpdater, configured = true, log = () => 
     updater.on('update-downloaded', (info) => {
       set({ status: 'ready', version: (info && info.version) || state.version, percent: 100 });
       // 켠 지 얼마 안 됐으면 바로 설치하고 다시 켬 (쓰던 내용이 없을 때)
-      if (now() - startedAt < autoRestartMs) { set({ status: 'installing' }); setTimeout(() => updater.quitAndInstall(true, true), 1500); }
+      if (now() - startedAt < autoRestartMs && canAutoRestart()) { set({ status: 'installing' }); setTimeout(() => updater.quitAndInstall(true, true), 1500); }
     });
     updater.on('error', (e) => set({ status: 'error', error: friendly(e) }));
     return state;

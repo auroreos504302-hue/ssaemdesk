@@ -110,9 +110,28 @@ registerPage('settings', {
         auto.checked = now;
         status.textContent = now ? '다음 윈도우 시작부터 자동으로 켜져요.' : '자동 실행을 껐어요.';
       });
+      // 창 닫기(X) 동작·트레이
+      const wp = api && api.windowPrefs ? await api.windowPrefs.get() : null;
+      const closeOpt = (val, label) => {
+        const r = el('input', { type: 'radio', name: 'close-action' });
+        r.checked = wp && (wp.closeAction === val || (val === 'tray' && wp.closeAction === 'ask'));
+        r.addEventListener('change', async () => { await api.windowPrefs.set({ closeAction: val }); drawGeneral(); });
+        return el('label', { class: 'close-opt' }, r, ' ', label);
+      };
+      const hidden = el('input', { type: 'checkbox' });
+      hidden.checked = !!(wp && wp.startHidden);
+      hidden.disabled = !auto.checked;
+      hidden.addEventListener('change', async () => { await api.windowPrefs.set({ startHidden: hidden.checked }); });
+      auto.addEventListener('change', () => { hidden.disabled = !auto.checked; const row = hidden.closest('.setting-sub'); if (row) row.classList.toggle('dim', !auto.checked); });
       generalBox.replaceChildren(
         el('h2', {}, '일반'),
         el('label', { class: 'setting-row' }, auto, el('span', {}, '윈도우 시작 시 자동 실행'), status),
+        wp ? el('label', { class: 'setting-row setting-sub' + (auto.checked ? '' : ' dim') }, hidden, el('span', {}, '이때 창을 띄우지 않고 트레이(시계 옆)에 숨긴 채로 켜기')) : null,
+        wp ? el('div', { class: 'setting-row' }, el('span', {}, '창 닫기(X)를 누르면'),
+          el('div', { class: 'close-opts' }, closeOpt('tray', '트레이로 숨기기 (계속 켜 둠)'), closeOpt('quit', '완전히 종료')),
+          el('span', { class: 'spacer' }),
+          el('button', { class: 'btn small', onclick: () => api.windowPrefs.hide() }, '지금 트레이로 숨기기')) : null,
+        wp ? el('p', { class: 'muted small setting-note' }, '트레이로 숨기면 시계 옆 쌤데스크 아이콘을 눌러 다시 열어요. 완전히 끄려면 아이콘을 오른쪽 클릭 → "완전히 종료". 숨겨져 있어도 드라이브 동기화와 업데이트는 계속돼요.') : null,
         ...(typeof UIFont !== 'undefined' ? UIFont.settingsRows(drawGeneral) : []),
         el('div', { class: 'setting-row' }, el('span', {}, 'PC 안의 데이터 위치'),
           el('code', {}, api ? await api.dataFolder() : '(미리보기 모드: 브라우저 저장소)')),
