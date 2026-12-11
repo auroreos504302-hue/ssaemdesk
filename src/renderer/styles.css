@@ -814,3 +814,4 @@ body.resizing-card, body.resizing-card * { cursor: nwse-resize !important; user-
 .setting-sub { padding-left: 26px; }
 .setting-sub.dim { opacity: .5; }
 .setting-note { margin: -2px 0 6px; }
+.fb-label { font-size: 13.5px; font-weight: 600; margin-bottom: -4px; }

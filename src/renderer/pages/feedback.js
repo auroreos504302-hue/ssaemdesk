@@ -57,6 +57,7 @@ registerPage('feedback', {
             onclick: () => { st.kind = k.key; draw(); },
           }, k.icon + ' ' + k.key))),
           ta,
+          el('label', { class: 'fb-label' }, '답장 받을 내 연락처 ', el('span', { class: 'muted small' }, '(선택) — 만든 선생님이 답장할 때 써요. 구글 로그인한 내 주소가 자동으로 들어가 있어요.')),
           contact,
           el('label', { class: 'setting-check fb-info' }, withInfo, ' 프로그램 버전·윈도우 정보 같이 보내기 ', el('span', { class: 'muted small' }, '(' + envText() + ')')),
           el('p', { class: 'muted small' }, '학생 이름 같은 개인정보는 쓰지 말아 주세요.'),
