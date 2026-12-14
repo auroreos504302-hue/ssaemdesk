@@ -15,7 +15,7 @@ const { readTable, readText } = require('./importer');
 const { createHolidays } = require('./holidays');
 const { fetchFavicon } = require('./favicon');
 const { createGemini } = require('./gemini');
-const { createUpdater } = require('./updater');
+const { createUpdater, updateSourceSet } = require('./updater');
 const { createFeedback } = require('./feedback');
 const { createTrayManager } = require('./tray');
 
@@ -396,7 +396,7 @@ function startApp() {
     loadUpdater: () => require('electron-updater').autoUpdater,
     canAutoRestart: () => !!(win && win.isVisible()), // 트레이에 숨겨 켰으면 다시 켜지 않고 끌 때 설치
     // package.json의 build.publish에 GitHub 아이디를 넣어야 동작 (README "자동 업데이트" 참고)
-    configured: (() => { try { const pub = [].concat(require('../../package.json').build.publish || [])[0] || {}; return !!pub.owner && !/YOUR-GITHUB-ID/.test(pub.owner); } catch (e) { return false; } })(),
+    configured: updateSourceSet({ packaged: app.isPackaged, resourcesPath: process.resourcesPath, devPublish: (() => { try { return require('../../package.json').build.publish; } catch (e) { return null; } })() }),
     log: (m) => console.log('[update] ' + m),
   });
   updater.init();

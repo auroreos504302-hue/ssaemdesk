@@ -72,4 +72,15 @@ function createUpdater({ app, send, loadUpdater, configured = true, log = () => 
   return { init, check, checkSoon, install, schedule, status: () => ({ ...state }) };
 }
 
-module.exports = { createUpdater };
+// 받을 곳(GitHub 아이디)이 정해져 있는지
+// - 설치 버전: 설치 파일 만들 때 생기는 resources/app-update.yml을 봄
+//   (설치된 프로그램의 package.json에는 build 설정이 빠져 있어서 거기서 찾으면 안 됨)
+// - 시작.bat(개발 모드): package.json의 build.publish
+function updateSourceSet({ packaged, resourcesPath, devPublish, readFile = (f) => require('fs').readFileSync(f, 'utf8') }) {
+  try {
+    const text = packaged ? readFile(require('path').join(resourcesPath, 'app-update.yml')) : JSON.stringify(devPublish || '');
+    return /owner/.test(text) && !/YOUR-GITHUB-ID/.test(text);
+  } catch (e) { return false; }
+}
+
+module.exports = { createUpdater, updateSourceSet };
